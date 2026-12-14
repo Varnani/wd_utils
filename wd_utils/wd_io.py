@@ -222,8 +222,8 @@ class LCIO(_WDIO):
                 self.parameters["hjd0"].format(15, 6, "F") + \
                 self.parameters["pzero"].format(17, 10, "D") + \
                 self.parameters["dpdt"].format(14, 6, "D") + \
-                self.parameters["pshift"].format(10, 4, "D") + \
-                self.parameters["delph"].format(8, 5, "F") + \
+                self.parameters["pshift"].format(10, 6, "D") + \
+                self.parameters["delph"].format(8, 5, "D") + \
                 self.parameters["nga"].format(3, 0, "") + \
                 self.parameters["stdev"].format(11, 4, "D") + \
                 self.parameters["noise"].format(2, 0, "") + \
@@ -695,8 +695,8 @@ class DCIO(_WDIO):
                 self.parameters["hjd0"].format(15, 6, "F") + \
                 self.parameters["pzero"].format(17, 10, "D") + \
                 self.parameters["dpdt"].format(14, 6, "D") + \
-                self.parameters["pshift"].format(10, 4, "D") + \
-                self.parameters["delph"].format(8, 5, "F") + \
+                self.parameters["pshift"].format(10, 6, "D") + \
+                self.parameters["delph"].format(8, 5, "D") + \
                 self.parameters["nga"].format(3, 0, "") + "\n"
 
         line9 = self.parameters["mode"].format(2, 0, "") + \
@@ -801,6 +801,12 @@ class DCIO(_WDIO):
 
         return self
 
+    def read_extinction_values(self):
+        extinction_values = self._read_table(self._get_output_path(),
+                                 "band   Wave L    extinc      xunit      calib")
+        return extinction_values
+
+
     def read_results(self, force_tidy_output=False):
         results = self._read_table(self._get_output_path(),
                                    "Input-Output in F Format",
@@ -815,6 +821,12 @@ class DCIO(_WDIO):
                                  "   Mean residual for input values",
                                  occurence=self.parameters.keeps["niter"].get())
         return stats
+
+    def read_curve_stats(self):
+        curve_stats = self._read_table(self._get_output_path(),
+                                 "    Curve   No. of obs.        Std. dev.",
+                                 tidy=False)
+        return curve_stats
 
     def read_component_dimensions(self):
         s1_dimensions = self._read_table(self._get_output_path(),
@@ -831,10 +843,10 @@ class DCIO(_WDIO):
 
     def read_unweighted_observations(self, split_by_observation=False):
         results = self.read_results()
-        column_limit = 20
+        column_limit = 38
         base_columns = 4
         if self.parameters["jdphs"].get() == 1:
-            column_limit = 23
+            column_limit = 41
             base_columns = 5
         current_columns = len(results[0]) + base_columns
 
