@@ -467,6 +467,58 @@ class DCIO(_WDIO):
         self.check_container_type()
 
     def fill_for_solution(self):
+        # this method calculates the size of the input file first
+        # then creates a buffer and uses that buffer for string storage
+        # to avoid string concatenation.
+        # we rely on the fact that every observation line's length is fixed
+        # to implement this.
+
+        # light / velocity curves: 14 + 11 +  8 + newline = 34 chars
+        # eclipse timings:         14 +  6 + 13 + newline = 34 chars
+        observation_line_length = 34
+        end_of_data_line = "  -10001.00000\n"
+
+        def _write_into_buffer(buffer, position, text):
+            end = position + len(text)
+            buffer[position:end] = text.encode("ascii")
+            return end
+
+        def _write_lc_vc_data_into_buffer(buffer, position, x, y, w):
+            time_formatter = _ParameterContainer.Parameter("time", float)
+            observation_formatter = _ParameterContainer.Parameter("obs", float)
+            weight_formatter = _ParameterContainer.Parameter("weight", float)
+
+            for xyw in zip(x, y, w):
+                time_formatter.set(xyw[0])
+                observation_formatter.set(xyw[1])
+                weight_formatter.set(xyw[2])
+
+                data_line = time_formatter.format(14, 5, "D") + \
+                            observation_formatter.format(11, 6, "D") + \
+                            weight_formatter.format(8, 3, "D") + "\n"
+
+                position = _write_into_buffer(buffer, position, data_line)
+
+            return _write_into_buffer(buffer, position, end_of_data_line)
+
+        def _write_eclipse_data_into_buffer(buffer, position, x, y, z):
+            hjd_formatter = _ParameterContainer.Parameter("hjd", float)
+            type_formatter = _ParameterContainer.Parameter("type", int)
+            weights_formatter = _ParameterContainer.Parameter("weights", float)
+
+            for xyz in zip(x, y, z):
+                hjd_formatter.set(xyz[0])
+                type_formatter.set(xyz[1])
+                weights_formatter.set(xyz[2])
+
+                data_line = hjd_formatter.format(14, 5, "D") + \
+                            type_formatter.format(6, 0, "") + \
+                            weights_formatter.format(13, 3, "D") + "\n"
+
+                position = _write_into_buffer(buffer, position, data_line)
+
+            return _write_into_buffer(buffer, position, end_of_data_line)
+
         def _format_keeps(keep):
             block1 = " " + keep["spot_a_lat"].format(1, 0, "") + \
                      keep["spot_a_long"].format(1, 0, "") + \
@@ -540,28 +592,9 @@ class DCIO(_WDIO):
                    block6 + block7 + block8 + block9 + block10 + \
                    block11 + block12 + block13
 
-        def _format_lc_vc_data(x, y, w):
-            data_line = ""
-
-            time_formatter = _ParameterContainer.Parameter("time", float)
-            observation_formatter = _ParameterContainer.Parameter("obs", float)
-            weight_formatter = _ParameterContainer.Parameter("weight", float)
-
-            for xyw in zip(x, y, w):
-                time_formatter.set(xyw[0])
-                observation_formatter.set(xyw[1])
-                weight_formatter.set(xyw[2])
-
-                data_line = data_line + \
-                            time_formatter.format(14, 5, "D") + \
-                            observation_formatter.format(11, 6, "D") + \
-                            weight_formatter.format(8, 3, "D") + "\n"
-
-            return data_line + "  -10001.00000\n"
-
         def _format_velocity_curve(vc):
             if vc is None:
-                return "", ""
+                return ""
 
             else:
                 vc_info_line = vc["iband"].format(3, 0, "") + \
@@ -580,15 +613,11 @@ class DCIO(_WDIO):
                                vc["wla"].format(10, 6, "F") + \
                                vc["ksd"].format(2, 0, "") + "\n"
 
-                x, y, w = vc.data["velocity_data"]
-
-                vc_data_line = _format_lc_vc_data(x, y, w)
-
-                return vc_info_line, vc_data_line
+                return vc_info_line
 
         def _format_light_curve(lc):
             if lc is None:
-                return "", "", ""
+                return "", ""
 
             else:
                 lc_info_line = lc["iband"].format(3, 0, "") + \
@@ -613,11 +642,7 @@ class DCIO(_WDIO):
                                 lc["xunit"].format(11, 4, "D") + \
                                 lc["calib"].format(12, 5, "D") + "\n"
 
-                x, y, w = lc.data["light_data"]
-
-                lc_data_line = _format_lc_vc_data(x, y, w)
-
-                return lc_info_line, lc_extra_line, lc_data_line
+                return lc_info_line, lc_extra_line
 
         # all del's use same formatting
         del_width = 7
@@ -749,55 +774,80 @@ class DCIO(_WDIO):
 
         star1_spots, star2_spots = self._format_spots()
 
-        vc1_dependent_line, vc1_data = _format_velocity_curve(self.parameters.velocity_curves[0])
-        vc2_dependent_line, vc2_data = _format_velocity_curve(self.parameters.velocity_curves[1])
+        vc1_dependent_line = _format_velocity_curve(self.parameters.velocity_curves[0])
+        vc2_dependent_line = _format_velocity_curve(self.parameters.velocity_curves[1])
 
         lc_dependent_lines = ""
         lc_extra_dependent_lines = ""
-        lc_data = ""
         for lc_container in self.parameters.light_curves:
-            info, extra, data = _format_light_curve(lc_container)
+            info, extra = _format_light_curve(lc_container)
             lc_dependent_lines = lc_dependent_lines + info
             lc_extra_dependent_lines = lc_extra_dependent_lines + extra
-            lc_data = lc_data + data
 
         eclipse_line = ""
-        eclipse_data = ""
         if self.parameters.eclipse_timings is not None:
             eclipse_line = (" " * 82) + \
                            self.parameters.eclipse_timings["sigma"].format(10,8,"F") + \
                            (" " * 34) + \
                            self.parameters.eclipse_timings["ksd"].format(1,1,"") + "\n"
 
-            hjd_formatter = _ParameterContainer.Parameter("hjd", float)
-            type_formatter = _ParameterContainer.Parameter("type", int)
-            weights_formatter = _ParameterContainer.Parameter("weights", float)
-
-            x, y, z = self.parameters.eclipse_timings.data["eclipse_data"][0], \
-                      self.parameters.eclipse_timings.data["eclipse_data"][1], \
-                      self.parameters.eclipse_timings.data["eclipse_data"][2]
-            for xyz in zip(x,y,z):
-                hjd_formatter.set(xyz[0])
-                type_formatter.set(xyz[1])
-                weights_formatter.set(xyz[2])
-
-                eclipse_data = eclipse_data + \
-                               hjd_formatter.format(14, 5, "D") + \
-                               type_formatter.format(6, 0, "") + \
-                               weights_formatter.format(13, 3, "D") + "\n"
-
-            eclipse_data = eclipse_data + "  -10001.00000\n"
-
         subset_line = ""
         for subset in self.parameters.subsets:
             subset_line = subset_line + _format_keeps(subset)
 
-        self._input = del1 + del2 + del3 + keeps + \
-                       line5 + line6 + line7 + line8 + line9 + line10 + line11 + line12 + \
-                       vc1_dependent_line + vc2_dependent_line + lc_dependent_lines + \
-                       eclipse_line + lc_extra_dependent_lines + \
-                       star1_spots + "300.00000\n" + star2_spots + "300.00000\n150.\n" + \
-                       vc1_data + vc2_data + lc_data + eclipse_data + subset_line + " 2\n"\
+        header = del1 + del2 + del3 + keeps + \
+                 line5 + line6 + line7 + line8 + line9 + line10 + line11 + line12 + \
+                 vc1_dependent_line + vc2_dependent_line + lc_dependent_lines + \
+                 eclipse_line + lc_extra_dependent_lines + \
+                 star1_spots + "300.00000\n" + star2_spots + "300.00000\n150.\n"
+
+        footer = subset_line + " 2\n"
+
+        # this'll be the final character count,
+        # we add observation line character counts below
+        size = len(header) + len(footer)
+
+        end_of_data_line_size = len(end_of_data_line)
+
+        for vc in self.parameters.velocity_curves:
+            if vc is not None:
+                x, y, w = vc.data["velocity_data"]
+                size = size + len(x) * observation_line_length + end_of_data_line_size
+
+        for lc in self.parameters.light_curves:
+            x, y, w = lc.data["light_data"]
+            size = size + len(x) * observation_line_length + end_of_data_line_size
+
+        if self.parameters.eclipse_timings is not None:
+            x, y, z = self.parameters.eclipse_timings.data["eclipse_data"]
+            size = size + len(x) * observation_line_length + end_of_data_line_size
+
+        # size is the character count of the final input.
+        # we'll push the formatted strings here, in-memory.
+        buffer = bytearray(size)
+
+        position = _write_into_buffer(buffer, 0, header)
+
+        for vc in self.parameters.velocity_curves:
+            if vc is not None:
+                x, y, w = vc.data["velocity_data"]
+                position = _write_lc_vc_data_into_buffer(buffer, position, x, y, w)
+
+        for lc in self.parameters.light_curves:
+            x, y, w = lc.data["light_data"]
+            position = _write_lc_vc_data_into_buffer(buffer, position, x, y, w)
+
+        if self.parameters.eclipse_timings is not None:
+            x, y, z = self.parameters.eclipse_timings.data["eclipse_data"]
+            position = _write_eclipse_data_into_buffer(buffer, position, x, y, z)
+
+        position = _write_into_buffer(buffer, position, footer)
+
+        if position != size:
+            raise ValueError("DC input size mismatch: wrote " + str(position) +
+                             " characters, expected " + str(size))
+
+        self._input = buffer.decode("ascii") # back to string
 
         return self
 
@@ -843,10 +893,10 @@ class DCIO(_WDIO):
 
     def read_unweighted_observations(self, split_by_observation=False):
         results = self.read_results()
-        column_limit = 38
+        column_limit = 38 # original was 20, updated to 38 as updated in dc source code
         base_columns = 4
         if self.parameters["jdphs"].get() == 1:
-            column_limit = 41
+            column_limit = 41 # original was 23, updated to 41 as updated in dc source code
             base_columns = 5
         current_columns = len(results[0]) + base_columns
 
