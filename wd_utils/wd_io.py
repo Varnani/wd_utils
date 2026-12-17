@@ -893,22 +893,45 @@ class DCIO(_WDIO):
 
     def read_unweighted_observations(self, split_by_observation=False):
         results = self.read_results()
-        column_limit = 38 # original was 20, updated to 38 as updated in dc source code
+        column_limit = 20
         base_columns = 4
         if self.parameters["jdphs"].get() == 1:
-            column_limit = 41 # original was 23, updated to 41 as updated in dc source code
+            column_limit = 23
             base_columns = 5
-        current_columns = len(results[0]) + base_columns
+        current_columns = len(results) + base_columns
 
         if current_columns > column_limit:
+            # dc output is wrapped. we don't know how many lines.
+            # first, we read the table and separate each printed line by whitespace.
+            # then we flatten the table, making a single list containing each element.
+            # after that, we pick current_columns elements, put them in a list, and
+            # put that list into the table until the flattened list is exhausted.
+
             oc_table = self._read_table(self._get_output_path(), "Unweighted Observational Equations", offset=3,
                                         tidy=False)
+
+            all_values = []
+            for line in oc_table:
+                all_values.extend(line)
+
             table = []
-            idx = 0
-            max_idx = len(oc_table)
-            while idx < max_idx:
-                table.append(oc_table[idx] + oc_table[idx + 1])
-                idx = idx + 2
+            current_idx = 0
+            max_idx = len(all_values)
+
+            if max_idx % current_columns != 0:
+                raise ValueError("Unweighted Observational Equations table has " + str(max_idx) +
+                                 " values, which can't be divided into rows of " + str(current_columns) + " columns")
+
+            while current_idx < max_idx:
+                row = []
+                column = 0
+                while column < current_columns:
+                    idx = current_idx + column
+                    row.append(all_values[idx])
+                    column = column + 1
+                table.append(row)
+                current_idx = current_idx + current_columns
+
             oc_table = self._tidy_table(table)
 
         else:
