@@ -117,9 +117,24 @@ class _WDIO:
         return columns
 
     @staticmethod
+    def _parse_row(line, splitmap=None, string=False):
+        if splitmap is not None:
+            return _WDIO._slice_with_splitmap(line, splitmap, string=string)
+
+        row = []
+        for value in line.split():
+            row.append(_WDIO._tidy_value(value, string=string))
+        return row
+
+    @staticmethod
+    def _is_empty_line(line):
+        # true for an empty or whitespace only line
+        return line.strip() == ""
+
+    @staticmethod
     def _read_table(source, header, offset=1, occurence=1, splitmap=None, tidy=True, string=False):
         table = []
-        flag = False
+        parsing_table = False
         start = 0
         occured = 0
         with open(source, "r") as src:
@@ -127,18 +142,46 @@ class _WDIO:
                 if header in line:
                     occured = occured + 1
                     if occured == occurence:
-                        flag = True
-                if flag is True:
+                        parsing_table = True
+                if parsing_table is True:
                     if start < offset:
                         start = start + 1
                     else:
-                        if not line.strip():
+                        if _WDIO._is_empty_line(line):
                             break
                         else:
-                            if splitmap is not None:
-                                table.append(_WDIO._slice_with_splitmap(line, splitmap, string=string))
-                            else:
-                                table.append([_WDIO._tidy_value(x, string=string) for x in line.split()])
+                            table.append(_WDIO._parse_row(line, splitmap, string=string))
+
+        if tidy:
+            return _WDIO._tidy_table(table)
+        else:
+            return table
+
+    @staticmethod
+    def _read_table_from_back(source, header, offset=1, splitmap=None, tidy=True, string=False):
+        # finds last occurence of the table in file
+        with open(source, "r") as src:
+            lines = src.readlines()
+
+        header_idx = -1
+        line_count = len(lines)
+        file_idx = line_count - 1
+        while file_idx >= 0:
+            if header in lines[file_idx]:
+                header_idx = file_idx
+                break
+            file_idx = file_idx - 1
+
+        table = []
+        if header_idx != -1:
+            idx = header_idx + offset
+            while idx < line_count:
+                line = lines[idx]
+                if _WDIO._is_empty_line(line):
+                    break
+                else:
+                    table.append(_WDIO._parse_row(line, splitmap, string=string))
+                idx = idx + 1
 
         if tidy:
             return _WDIO._tidy_table(table)
@@ -164,13 +207,10 @@ class _WDIO:
                 current_offset = current_offset + 1
             table = []
             for line in splitted_segment:
-                if not line.split():
+                if _WDIO._is_empty_line(line):
                     break
                 else:
-                    if splitmap is not None:
-                        table.append(_WDIO._slice_with_splitmap(line, splitmap, string=string))
-                    else:
-                        table.append([_WDIO._tidy_value(x, string=string) for x in line.split()])
+                    table.append(_WDIO._parse_row(line, splitmap, string=string))
             if tidy:
                 tables.append(_WDIO._tidy_table(table))
             else:
@@ -873,21 +913,21 @@ class DCIO(_WDIO):
         return stats
 
     def read_curve_stats(self):
-        curve_stats = self._read_table(self._get_output_path(),
-                                 "    Curve   No. of obs.        Std. dev.",
-                                 tidy=False)
+        curve_stats = self._read_table_from_back(self._get_output_path(),
+                                                 "    Curve   No. of obs.        Std. dev.",
+                                                 tidy=False)
         return curve_stats
 
     def read_component_dimensions(self):
-        s1_dimensions = self._read_table(self._get_output_path(),
-                                         "  1   pole",
-                                         offset=0,
-                                         splitmap=[3, 10, 24, 38, 52, 66])
+        s1_dimensions = self._read_table_from_back(self._get_output_path(),
+                                                   "  1   pole",
+                                                   offset=0,
+                                                   splitmap=[3, 10, 24, 38, 52, 66])
 
-        s2_dimensions = self._read_table(self._get_output_path(),
-                                         "  2   pole",
-                                         offset=0,
-                                         splitmap=[3, 10, 24, 38, 52, 66])
+        s2_dimensions = self._read_table_from_back(self._get_output_path(),
+                                                   "  2   pole",
+                                                   offset=0,
+                                                   splitmap=[3, 10, 24, 38, 52, 66])
 
         return [s1_dimensions, s2_dimensions]
 
