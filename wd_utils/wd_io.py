@@ -835,17 +835,13 @@ class DCIO(_WDIO):
                            (" " * 34) + \
                            self.parameters.eclipse_timings["ksd"].format(1,1,"") + "\n"
 
-        subset_line = ""
-        for subset in self.parameters.subsets:
-            subset_line = subset_line + _format_keeps(subset)
-
         header = del1 + del2 + del3 + keeps + \
                  line5 + line6 + line7 + line8 + line9 + line10 + line11 + line12 + \
                  vc1_dependent_line + vc2_dependent_line + lc_dependent_lines + \
                  eclipse_line + lc_extra_dependent_lines + \
                  star1_spots + "300.00000\n" + star2_spots + "300.00000\n150.\n"
 
-        footer = subset_line + " 2\n"
+        footer = " 2\n"
 
         # this'll be the final character count,
         # we add observation line character counts below

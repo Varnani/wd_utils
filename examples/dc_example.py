@@ -87,7 +87,7 @@ dc_params["n2l"] = 30
 # spot params
 dc_params["nomax"] = 0
 dc_params["kspev"] = 0
-dc_params["kspot"] = 1
+dc_params["kspot"] = 2  # 2 uses vector fractional area algorithm (wilson 2012b)
 dc_params["fspot1"] = 1
 dc_params["fspot2"] = 1
 dc_params["ifsmv1"] = 0

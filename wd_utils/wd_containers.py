@@ -519,7 +519,6 @@ class DCParameterContainer(_CommonParameterContainer):
         self.eclipse_timings = None
         self.dels = None
         self.keeps = None
-        self.subsets = []
 
         self._populate_dc_parameters()
         self.reset_dels()
@@ -589,82 +588,71 @@ class DCParameterContainer(_CommonParameterContainer):
         self.dels = dels
 
     def reset_keeps(self):
-        keeps = self.add_subset(_ret=True)
-        keeps.name = "MainSet"
-        self.keeps = keeps
-
-    def add_subset(self, _ret=False):
-        subset = _ParameterContainer("Subset")
-
         # KEEP's, all of them are off by default
-        subset._add_parameter("spot_a_lat", int, value=1)
-        subset._add_parameter("spot_a_long", int, value=1)
-        subset._add_parameter("spot_a_rad", int, value=1)
-        subset._add_parameter("spot_a_tempf", int, value=1)
+        keeps = _ParameterContainer("MainSet")
 
-        subset._add_parameter("spot_b_lat", int, value=1)
-        subset._add_parameter("spot_b_long", int, value=1)
-        subset._add_parameter("spot_b_rad", int, value=1)
-        subset._add_parameter("spot_b_tempf", int, value=1)
+        keeps._add_parameter("spot_a_lat", int, value=1)
+        keeps._add_parameter("spot_a_long", int, value=1)
+        keeps._add_parameter("spot_a_rad", int, value=1)
+        keeps._add_parameter("spot_a_tempf", int, value=1)
 
-        subset._add_parameter("a", int, value=1)
-        subset._add_parameter("e", int, value=1)
-        subset._add_parameter("perr", int, value=1)
-        subset._add_parameter("f1", int, value=1)
-        subset._add_parameter("f2", int, value=1)
-        subset._add_parameter("pshift", int, value=1)
-        subset._add_parameter("vga", int, value=1)
-        subset._add_parameter("xincl", int, value=1)
-        subset._add_parameter("g1", int, value=1)
-        subset._add_parameter("g2", int, value=1)
-        subset._add_parameter("tavc", int, value=1)
-        subset._add_parameter("tavh", int, value=1)
-        subset._add_parameter("alb1", int, value=1)
-        subset._add_parameter("alb2", int, value=1)
-        subset._add_parameter("phsv", int, value=1)
-        subset._add_parameter("pcsv", int, value=1)
-        subset._add_parameter("rm", int, value=1)
-        subset._add_parameter("hjd0", int, value=1)
-        subset._add_parameter("pzero", int, value=1)
-        subset._add_parameter("dpdt", int, value=1)
-        subset._add_parameter("dperdt", int, value=1)
-        subset._add_parameter("a3b", int, value=1)
-        subset._add_parameter("p3b", int, value=1)
-        subset._add_parameter("xincl3b", int, value=1)
-        subset._add_parameter("e3b", int, value=1)
-        subset._add_parameter("perr3b", int, value=1)
-        subset._add_parameter("t03b", int, value=1)
-        subset._add_parameter("dpclog", int, value=1)
-        subset._add_parameter("desextinc", int, value=1)
+        keeps._add_parameter("spot_b_lat", int, value=1)
+        keeps._add_parameter("spot_b_long", int, value=1)
+        keeps._add_parameter("spot_b_rad", int, value=1)
+        keeps._add_parameter("spot_b_tempf", int, value=1)
 
-        subset._add_parameter("spot_a_tstart", int, value=1)
-        subset._add_parameter("spot_a_tmax1", int, value=1)
-        subset._add_parameter("spot_a_tmax2", int, value=1)
-        subset._add_parameter("spot_a_tend", int, value=1)
+        keeps._add_parameter("a", int, value=1)
+        keeps._add_parameter("e", int, value=1)
+        keeps._add_parameter("perr", int, value=1)
+        keeps._add_parameter("f1", int, value=1)
+        keeps._add_parameter("f2", int, value=1)
+        keeps._add_parameter("pshift", int, value=1)
+        keeps._add_parameter("vga", int, value=1)
+        keeps._add_parameter("xincl", int, value=1)
+        keeps._add_parameter("g1", int, value=1)
+        keeps._add_parameter("g2", int, value=1)
+        keeps._add_parameter("tavc", int, value=1)
+        keeps._add_parameter("tavh", int, value=1)
+        keeps._add_parameter("alb1", int, value=1)
+        keeps._add_parameter("alb2", int, value=1)
+        keeps._add_parameter("phsv", int, value=1)
+        keeps._add_parameter("pcsv", int, value=1)
+        keeps._add_parameter("rm", int, value=1)
+        keeps._add_parameter("hjd0", int, value=1)
+        keeps._add_parameter("pzero", int, value=1)
+        keeps._add_parameter("dpdt", int, value=1)
+        keeps._add_parameter("dperdt", int, value=1)
+        keeps._add_parameter("a3b", int, value=1)
+        keeps._add_parameter("p3b", int, value=1)
+        keeps._add_parameter("xincl3b", int, value=1)
+        keeps._add_parameter("e3b", int, value=1)
+        keeps._add_parameter("perr3b", int, value=1)
+        keeps._add_parameter("t03b", int, value=1)
+        keeps._add_parameter("dpclog", int, value=1)
+        keeps._add_parameter("desextinc", int, value=1)
 
-        subset._add_parameter("spot_b_tstart", int, value=1)
-        subset._add_parameter("spot_b_tmax1", int, value=1)
-        subset._add_parameter("spot_b_tmax2", int, value=1)
-        subset._add_parameter("spot_b_tend", int, value=1)
+        keeps._add_parameter("spot_a_tstart", int, value=1)
+        keeps._add_parameter("spot_a_tmax1", int, value=1)
+        keeps._add_parameter("spot_a_tmax2", int, value=1)
+        keeps._add_parameter("spot_a_tend", int, value=1)
 
-        subset._add_parameter("hla", int, value=1)
-        subset._add_parameter("cla", int, value=1)
-        subset._add_parameter("x1a", int, value=1)
-        subset._add_parameter("x2a", int, value=1)
-        subset._add_parameter("el3a", int, value=1)
+        keeps._add_parameter("spot_b_tstart", int, value=1)
+        keeps._add_parameter("spot_b_tmax1", int, value=1)
+        keeps._add_parameter("spot_b_tmax2", int, value=1)
+        keeps._add_parameter("spot_b_tend", int, value=1)
+
+        keeps._add_parameter("hla", int, value=1)
+        keeps._add_parameter("cla", int, value=1)
+        keeps._add_parameter("x1a", int, value=1)
+        keeps._add_parameter("x2a", int, value=1)
+        keeps._add_parameter("el3a", int, value=1)
 
         # iteration params
-        subset._add_parameter("niter", int, value=1)
-        subset._add_parameter("xlamda", float, value=0.00001)
-        subset._add_parameter("vlr", float, value=1.0)
+        keeps._add_parameter("niter", int, value=1)
+        keeps._add_parameter("xlamda", float, value=0.00001)
+        keeps._add_parameter("vlr", float, value=1.0)
 
-        if _ret:
-            return subset
-        else:
-            self.subsets.append(subset)
-
-    def remove_subset(self, index):
-        self.subsets.pop(index)
+        self.keeps = keeps
 
     def add_light_curve(self, iband, hla, cla, x1a, x2a, y1a, y2a, opsfa, sigma,
                         ksd, el3a, noise, aextinc, calib, times, observations, weights,
@@ -776,7 +764,6 @@ class DCParameterContainer(_CommonParameterContainer):
                           "\n---\nStar 2: " + str(self.velocity_curves[1]) + \
                           "\n\nEclipse Timings: " + str(self.eclipse_timings) + \
                           "\n\nKEEP's: \n" + str(self.keeps) + \
-                          "\nSubsets: \n" + str(self.subsets) + \
                           "\n\nDEL's: \n" + str(self.dels)
 
         return output
@@ -789,6 +776,5 @@ class DCParameterContainer(_CommonParameterContainer):
         output = _CommonParameterContainer.__repr__(self)[:-1] + \
                  ", light curves: " + str(len(self.light_curves)) + \
                  ", velocity curves: " + str(self["ifvc1"].get() + self["ifvc2"].get()) + \
-                 ", eclipse timings: " + str(ets) + \
-                 ", subsets: " + str(len(self.subsets)) + ">"
+                 ", eclipse timings: " + str(ets) + ">"
         return output
