@@ -1,72 +1,152 @@
+import math
+
+
 class _ParameterContainer:
 
     class Parameter:
-        def __init__(self, name, ftype, value=None):
+        def __init__(self, name, target_type, value=None):
             self.name = name
-            self._value = None
-            self.ftype = ftype
-
-            if value is not None:
-                self.set(value)
+            self.target_type = target_type
+            self.set(value)
 
         def set(self, value):
             self._value = value
-            # is enforcing type here beneficial?
-            # if self.ftype == type(value):
-            #     self._value = value
-            # else:
-            #     raise TypeError("\nName          : " + self.name + "\n"
-            #                     "Expected type : " + str(self.ftype) + "\n"
-            #                     "Given type    : " + str(type(value)))
 
         def get(self):
             return self._value
 
-        def format(self, width, precision, exponent, signed=False):
+        def format(self, field_width, requested_precision, format_type, signed=False):
+
+            """format the value for wd input, strictly fitting it into the field_width characters.
+            this is the core of what this utility does.
+
+            wd reads its input with fixed width FORMAT statements, like F15.6 or
+            D13.6. the arguments match the format specifier: format(15, 6, "F")
+            corresponds to an input wd labels as F15.6.
+
+            a primer on how fortran reads an input field into a real (double precision float) value:
+                - let's assume that for F15.6,
+                    F is ftype,
+                    15 is fwidth,
+                    6 is d.
+                - F, D and E are possible ftype values. they behave the same
+                on input. no change whatsoever. they matter more on output (out of scope here).
+                - fortran reads exactly fwidth characters first. that width is the real
+                contract between writer and reader, much like a punchcard.
+                in addition, this means that no whitespace is needed between values.
+                this is especially problematic when reading output fields (out of scope here).
+                - if the written input has a decimal point, d is ignored,
+                so more digits after the dot than what d specifies is fine.
+                - if there is no decimal point in the written input, the last
+                d digits become the fraction: "1" in a F15.6 field will
+                be read as 0.000001. this behaviour is often called "implied decimal point rule".
+                - the written exponent letter must be either D or E ("5.0D-05"). F is not valid
+                there, even if the ftype is F.
+
+            algorithm for floats:
+                - format_type is the descriptor letter of the format specifier.
+                it only picks the exponent letter, and any value is converted
+                to a valid one (D or E). it has no other use here.
+                - requested_precision is treated as an upper limit hint for max precision
+                and it may not be possible to fulfill it.
+                - values with magnitude equal to or larger than 1 use fixed point formatting
+                (f python format) and requested_precision means decimals in this case.
+                the integer part is never shortened, so values like HJDs are never damaged.
+                - other values (between 1 and -1) use requested_precision as
+                significant digits instead and use general notation (g python format)
+                so small values such as 0.0000123 are not rounded to 0.000.
+                below 1e-4 this produces exponent form like "1.23D-5".
+                - if the text doesn't fit, "0." is first shortened to "."
+                ("-.0050044" is valid input for fortran). if it still doesn't fit,
+                it is re-formatted with one less digit of precision (one less decimal for fixed,
+                one less significant digit for general format), rounding from the
+                original value each time. the integer part is never shortened.
+                - nan and inf raise ValueError (not valid inputs for wd anyway).
+                - because of the "implied decimal point rule", we always write a decimal point
+                or at least a dot if we can't fit the "0" to make our inputs unambiguous.
+                the reason we put a "0" anyway even when it is not needed is readability.
+                - a known limitation: large values have no exponent fallback. the integer part is never
+                shortened and is followed by at least ".". this means a value whose integer part
+                has more than field_width - 1 digits (field_width - 2 if negative) raises ValueError
+                since it cannot fit, e.g. width 11 fits up to:
+                            9999999999.
+                            -999999999.
+                fortran would accept "2.5D9" here, but that is not implemented to keep this simple.
+                the only realistic case is observation weights (8 wide, raises at about 1e7),
+                e.g. when using 1/sigma^2. scale all weights down by the same factor then.
+
+            algorithm for integers:
+                - written as str(int(value)), right-aligned.
+                - format_type and requested_precision are ignored.
+                - signed=True adds "+" to positive values.
+                - non-whole floats raise ValueError, whole ones are accepted (2.0 -> 2).
+            """
+
             if self._value is None:
-                raise ValueError(self.name + ": value is None.")
+                raise ValueError("Can't format value, it is None:" +
+                                    "\nName      : " + self.name +
+                                    "\nInput     : " + repr(self._value))
+
+            if not math.isfinite(self._value):
+                raise ValueError("Can't format value, not finite:" +
+                                    "\nName      : " + self.name +
+                                    "\nInput     : " + repr(self._value))
 
             output = ""
 
-            if self.ftype == float:
+            if self.target_type == float:
+                exp_letter = format_type if format_type in ("D", "d", "E", "e") else "D"
 
-                if self._value == 0.0:
-                    return (" " * (width - 3)) + "0.0"
-                elif 1.0 > self._value > -1.0:
-                    output = "{:{width}.{precision}g}".format(self._value, width=width, precision=precision)
-                    if "." not in output and "e" in output:
-                        output = output.split("e")[0].strip(" ") + ".0e" + output.split("e")[1].strip(" ")
-                elif self._value >= 1.0 or self._value <= -1.0:
-                    output = "{:{width}.{precision}f}".format(self._value, width=width, precision=precision)
+                if self._value == 0.0 and field_width < 3:
+                    return "0.0"[:field_width].rjust(field_width) # try to cram 0.0
 
-                output = output.rstrip("0")
-                if output[-1] == "." or output[-2] in ("+", "-"):
-                    output = output + "0"
-                output = " " * (width - len(output)) + output
+                # use fewer digits until the text fits the field
+                for current_precision in range(requested_precision, -1, -1):
+                    if 1.0 > self._value > -1.0: # using g format for values between -1 and 1
+                        output = "{:.{precision}g}".format(self._value, precision=max(current_precision, 1))
+                    else:
+                        output = "{:.{precision}f}".format(self._value, precision=current_precision)
 
-                if len(output) > width:
-                    raise ValueError("Can't format float:" +
-                                     "\nName        : " + self.name +
-                                     "\nWidth     : " + str(width) +
-                                     "\nPrecision : " + str(precision) +
-                                     "\nInput     : " + repr(self._value) +
-                                     "\nOutput    : " + output)
+                    mantissa, separator, exponent = output.partition("e")
+                    if separator:
+                        exponent = str(int(exponent)) # "-05" to "-5", leaves room for one more digit
+                    if "." not in mantissa:
+                        mantissa = mantissa + "." # avoid "implied decimal point rule" in fortran
+                    else:
+                        mantissa = mantissa.rstrip("0") # strip unnecessary 0s
+                    if mantissa.endswith(".") and len(mantissa + separator + exponent) < field_width:
+                        mantissa = mantissa + "0" # we can fit a "0"
+                    if len(mantissa + separator + exponent) > field_width and mantissa.lstrip("-").startswith("0."):
+                        mantissa = mantissa.replace("0.", ".", 1)   # '-.005' is valid in fortran
+                    output = mantissa + (exp_letter + exponent if separator else "")
+                    if len(output) <= field_width:
+                        return " " * (field_width - len(output)) + output
 
-                else:
-                    return output.replace("e", exponent)
+                raise ValueError("Can't format float, can't fit within the requested format specifier:" +
+                                 "\nName      : " + self.name +
+                                 "\nWidth     : " + str(field_width) +
+                                 "\nPrecision : " + str(requested_precision) +
+                                 "\nInput     : " + repr(self._value))
 
-            elif self.ftype == int:
-                str_val = str(int(self._value))
+            elif self.target_type == int:
+                int_val = int(self._value)
 
-                if signed and self._value > 0:
+                if int_val != self._value:
+                    raise ValueError("Can't format integer, value is not a whole number:" +
+                                     "\nName   : " + self.name +
+                                     "\nInput  : " + repr(self._value))
+
+                str_val = str(int_val)
+
+                if signed and int_val > 0:
                     str_val = "+" + str_val
 
-                output = (" " * (width - len(str_val))) + str_val
+                output = (" " * (field_width - len(str_val))) + str_val
 
-                if len(output) > width:
-                    raise ValueError("Can't format integer:" +
+                if len(output) > field_width:
+                    raise ValueError("Can't format integer, can't fit within the requested format specifier:" +
                                      "\nName   : " + self.name +
-                                     "\nWidth  : " + str(width) +
+                                     "\nWidth  : " + str(field_width) +
                                      "\nInput  : " + repr(self._value) +
                                      "\nOutput : " + output)
 
@@ -74,13 +154,15 @@ class _ParameterContainer:
                     return output
 
             else:
-                raise TypeError(self.name + ": Can't format " + str(self.ftype) + ", must be either float or integer.")
+                raise TypeError("Can't format value, target type must be either float or integer:" +
+                                 "\nName   : " + self.name +
+                                 "\nType   : " + repr(self.target_type))
 
         def __repr__(self):
-            return "Parameter({0}, {1}, value={2})".format(self.name, self.ftype, self.get())
+            return "Parameter({0}, {1}, value={2})".format(self.name, self.target_type, self.get())
 
         def __str__(self):
-            return "Parameter {0}: {1}, {2}".format(self.name, self.get(), self.ftype)
+            return "Parameter {0}: {1}, {2}".format(self.name, self.get(), self.target_type)
 
     def __init__(self, name):
         self.name = name

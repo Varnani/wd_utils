@@ -1,11 +1,6 @@
 from .wd_containers import _ParameterContainer
 import os
-import sys
-# below snippet is taken from subprocess32 manual
-if os.name == 'posix' and sys.version_info[0] < 3:
-    import subprocess32 as subprocess
-else:
-    import subprocess
+import subprocess
 
 
 class _WDIO:
@@ -55,6 +50,15 @@ class _WDIO:
             raise ValueError("Invalid eccentricity value: " + repr(ipt))
         else:
             output = "{:6.5f}".format(ipt)
+            if not output.startswith("0."):
+                # wd might produce bogus and very large e numbers
+                # or user might supply absurd values.
+                # very large e values (e.g. 0.999995+) rounds to 1.00000
+                # current logic will write it as .00000
+                # and wd would happily read it as e = 0.
+                # we error out here instead of formatting it correctly
+                # because accepting the value serves no purpose.
+                raise ValueError("Eccentricity rounds to 1.0: " + repr(ipt))
             return output[1:]
 
     def _format_spots(self):
