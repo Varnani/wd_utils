@@ -1,4 +1,5 @@
-from .wd_containers import _ParameterContainer
+from . import wd_parameters as wd
+from .wd_containers import Parameter
 import os
 import subprocess
 
@@ -63,14 +64,14 @@ class _WDIO:
 
     def _format_spots(self):
         def _format_spot(spt):
-            return spt["xlat"].format(9, 5, "F") + \
-                   spt["xlong"].format(9, 5, "F") + \
-                   spt["radsp"].format(9, 5, "F") + \
-                   spt["temsp"].format(9, 5, "F") + \
-                   spt["tstart"].format(14, 5, "F") + \
-                   spt["tmax1"].format(14, 5, "F") + \
-                   spt["tmax2"].format(14, 5, "F") + \
-                   spt["tfinal"].format(14, 5, "F") + "\n"
+            return spt[wd.XLAT].format() + \
+                   spt[wd.XLONG].format() + \
+                   spt[wd.RADSP].format() + \
+                   spt[wd.TEMSP].format() + \
+                   spt[wd.TSTART].format() + \
+                   spt[wd.TMAX1].format() + \
+                   spt[wd.TMAX2].format() + \
+                   spt[wd.TFINAL].format() + "\n"
 
         star1_spot_lines = ""
         for spot in self.parameters.star1_spots:
@@ -247,133 +248,133 @@ class LCIO(_WDIO):
         self.parameters.check_values()
 
         line1 = str(mpage) + " " + \
-                self.parameters["nref"].format(1, 0, "") + " " + \
-                self.parameters["mref"].format(1, 0, "") + " " + \
-                self.parameters["ifsmv1"].format(1, 0, "") + " " + \
-                self.parameters["ifsmv2"].format(1, 0, "") + " " + \
-                self.parameters["icor1"].format(1, 0, "") + " " + \
-                self.parameters["icor2"].format(1, 0, "") + " " + \
-                self.parameters["if3b"].format(1, 0, "") + " " + \
-                self.parameters["ld1"].format(2, 0, "", signed=True) + " " + \
-                self.parameters["ld2"].format(2, 0, "", signed=True) + " " + \
-                self.parameters["kspev"].format(1, 0, "") + " " + \
-                self.parameters["kspot"].format(1, 0, "") + " " + \
-                self.parameters["nomax"].format(1, 0, "") + " " + \
-                self.parameters["ifcgs"].format(1, 0, "") + " " + \
+                self.parameters[wd.NREF].format() + " " + \
+                self.parameters[wd.MREF].format() + " " + \
+                self.parameters[wd.IFSMV1].format() + " " + \
+                self.parameters[wd.IFSMV2].format() + " " + \
+                self.parameters[wd.ICOR1].format() + " " + \
+                self.parameters[wd.ICOR2].format() + " " + \
+                self.parameters[wd.IF3B].format() + " " + \
+                self.parameters[wd.LD1].format() + " " + \
+                self.parameters[wd.LD2].format() + " " + \
+                self.parameters[wd.KSPEV].format() + " " + \
+                self.parameters[wd.KSPOT].format() + " " + \
+                self.parameters[wd.NOMAX].format() + " " + \
+                self.parameters[wd.IFCGS].format() + " " + \
                 ((" " * (6 - len(str(ktstep)))) + str(ktstep)) + "\n"
 
-        line2 = self.parameters["jdphs"].format(1, 0, "") + \
-                self.parameters["hjd0"].format(15, 6, "F") + \
-                self.parameters["pzero"].format(17, 10, "D") + \
-                self.parameters["dpdt"].format(14, 6, "D") + \
-                self.parameters["pshift"].format(10, 6, "D") + \
-                self.parameters["delph"].format(8, 5, "D") + \
-                self.parameters["nga"].format(3, 0, "") + \
-                self.parameters["stdev"].format(11, 4, "D") + \
-                self.parameters["noise"].format(2, 0, "") + \
-                self.parameters["seed"].format(11, 0, "F") + "\n"
+        line2 = self.parameters[wd.JDPHS].format() + \
+                self.parameters[wd.HJD0].format() + \
+                self.parameters[wd.PZERO].format() + \
+                self.parameters[wd.DPDT].format() + \
+                self.parameters[wd.PSHIFT].format() + \
+                self.parameters[wd.DELPH].format() + \
+                self.parameters[wd.NGA].format() + \
+                self.parameters[wd.STDEV].format() + \
+                self.parameters[wd.NOISE].format() + \
+                self.parameters[wd.SEED].format() + "\n"
 
-        line3 = self.parameters["hjdst"].format(14, 6, "F") + \
-                self.parameters["hjdsp"].format(15, 6, "F") + \
-                self.parameters["hjdin"].format(13, 6, "F") + \
-                self.parameters["phstrt"].format(12, 6, "F") + \
-                self.parameters["phstop"].format(12, 6, "F") + \
-                self.parameters["phin"].format(12, 6, "F") + \
-                self.parameters["phn"].format(12, 6, "F") + \
-                self.parameters["phobs"].format(10, 4, "F") + \
-                self.parameters["lsp"].format(2, 0, "") + \
-                self.parameters["tobs"].format(8, 4, "F") + "\n"
+        line3 = self.parameters[wd.HJDST].format() + \
+                self.parameters[wd.HJDSP].format() + \
+                self.parameters[wd.HJDIN].format() + \
+                self.parameters[wd.PHSTRT].format() + \
+                self.parameters[wd.PHSTOP].format() + \
+                self.parameters[wd.PHIN].format() + \
+                self.parameters[wd.PHN].format() + \
+                self.parameters[wd.PHOBS].format() + \
+                self.parameters[wd.LSP].format() + \
+                self.parameters[wd.TOBS].format() + "\n"
 
-        line4 = self.parameters["mode"].format(2, 0, "") + \
-                self.parameters["ipb"].format(2, 0, "") + \
-                self.parameters["ifat1"].format(2, 0, "") + \
-                self.parameters["ifat2"].format(2, 0, "") + \
-                self.parameters["n1"].format(4, 0, "") + \
-                self.parameters["n2"].format(4, 0, "") + \
-                self.parameters["perr"].format(13, 6, "F") + \
-                self.parameters["dperdt"].format(14, 6, "D") + \
-                self.parameters["the"].format(8, 5, "F") + \
-                self.parameters["vunit"].format(8, 2, "F") + "\n"
+        line4 = self.parameters[wd.MODE].format() + \
+                self.parameters[wd.IPB].format() + \
+                self.parameters[wd.IFAT1].format() + \
+                self.parameters[wd.IFAT2].format() + \
+                self.parameters[wd.N1].format() + \
+                self.parameters[wd.N2].format() + \
+                self.parameters[wd.PERR].format() + \
+                self.parameters[wd.DPERDT_LC].format() + \
+                self.parameters[wd.THE].format() + \
+                self.parameters[wd.VUNIT_LC].format() + "\n"
 
-        line5 = self._format_eccentricity(self.parameters["e"]) + \
-                self.parameters["a"].format(13, 6, "D") + \
-                self.parameters["f1"].format(10, 4, "F") + \
-                self.parameters["f2"].format(10, 4, "F") + \
-                self.parameters["vga"].format(10, 4, "F") + \
-                self.parameters["xincl"].format(9, 3, "F") + \
-                self.parameters["gr1"].format(7, 3, "F") + \
-                self.parameters["gr2"].format(7, 3, "F") + \
-                self.parameters["abunin"].format(7, 2, "F") + \
-                self.parameters["fspot1"].format(10, 4, "F") + \
-                self.parameters["fspot2"].format(10, 4, "F") + "\n"
+        line5 = self._format_eccentricity(self.parameters[wd.E]) + \
+                self.parameters[wd.A].format() + \
+                self.parameters[wd.F1].format() + \
+                self.parameters[wd.F2].format() + \
+                self.parameters[wd.VGA].format() + \
+                self.parameters[wd.XINCL].format() + \
+                self.parameters[wd.GR1].format() + \
+                self.parameters[wd.GR2].format() + \
+                self.parameters[wd.ABUNIN].format() + \
+                self.parameters[wd.FSPOT1].format() + \
+                self.parameters[wd.FSPOT2].format() + "\n"
 
-        tavh_n = _ParameterContainer.Parameter("tavh_n", float, self.parameters["tavh"].get() / 10000.0)
-        tavc_n = _ParameterContainer.Parameter("tavc_n", float, self.parameters["tavc"].get() / 10000.0)
+        tavh_n = Parameter(wd.TAVH_N, self.parameters[wd.TAVH].get() / 10000.0)
+        tavc_n = Parameter(wd.TAVC_N_LC, self.parameters[wd.TAVC].get() / 10000.0)
 
-        line6 = tavh_n.format(7, 4, "F") + " " + \
-                tavc_n.format(7, 4, "F") + \
-                self.parameters["alb1"].format(7, 3, "F") + \
-                self.parameters["alb2"].format(7, 3, "F") + \
-                self.parameters["phsv"].format(13, 6, "D") + \
-                self.parameters["pcsv"].format(13, 6, "D") + \
-                self.parameters["rm"].format(13, 6, "D") + \
-                self.parameters["xbol1"].format(7, 3, "F") + \
-                self.parameters["xbol2"].format(7, 3, "F") + \
-                self.parameters["ybol1"].format(7, 3, "F") + \
-                self.parameters["ybol2"].format(7, 3, "F") + \
-                self.parameters["dpclog"].format(8, 5, "F") + "\n"
+        line6 = tavh_n.format() + " " + \
+                tavc_n.format() + \
+                self.parameters[wd.ALB1].format() + \
+                self.parameters[wd.ALB2].format() + \
+                self.parameters[wd.PHSV].format() + \
+                self.parameters[wd.PCSV].format() + \
+                self.parameters[wd.RM].format() + \
+                self.parameters[wd.XBOL1].format() + \
+                self.parameters[wd.XBOL2].format() + \
+                self.parameters[wd.YBOL1].format() + \
+                self.parameters[wd.YBOL2].format() + \
+                self.parameters[wd.DPCLOG_LC].format() + "\n"
 
-        line7 = self.parameters["a3b"].format(12, 6, "D") + \
-                self.parameters["p3b"].format(14, 7, "D") + \
-                self.parameters["xincl3b"].format(11, 5, "F") + \
-                self.parameters["e3b"].format(9, 6, "F") + \
-                self.parameters["perr3b"].format(10, 7, "F") + \
-                self.parameters["tc3b"].format(17, 8, "F") + "\n"
+        line7 = self.parameters[wd.A3B].format() + \
+                self.parameters[wd.P3B].format() + \
+                self.parameters[wd.XINCL3B].format() + \
+                self.parameters[wd.E3B].format() + \
+                self.parameters[wd.PERR3B].format() + \
+                self.parameters[wd.TC3B].format() + "\n"
 
-        line8 = self.parameters.synthetic_curve["iband"].format(3, 0, "") + \
-                self.parameters.synthetic_curve["hla"].format(13, 7, "D") + \
-                self.parameters.synthetic_curve["cla"].format(13, 7, "D") + \
-                self.parameters.synthetic_curve["x1a"].format(7, 3, "F") + \
-                self.parameters.synthetic_curve["x2a"].format(7, 3, "F") + \
-                self.parameters.synthetic_curve["y1a"].format(7, 3, "F") + \
-                self.parameters.synthetic_curve["y2a"].format(7, 3, "F") + \
-                self.parameters.synthetic_curve["el3a"].format(12, 4, "D") + \
-                self.parameters.synthetic_curve["opsfa"].format(11, 4, "D") + \
-                self.parameters.synthetic_curve["zero"].format(8, 3, "F") + \
-                self.parameters.synthetic_curve["factor"].format(8, 4, "F") + \
-                self.parameters.synthetic_curve["wla"].format(10, 6, "F") + \
-                self.parameters.synthetic_curve["aextinc"].format(8, 4, "F") + \
-                self.parameters.synthetic_curve["calib"].format(12, 5, "D") + "\n"
+        line8 = self.parameters.synthetic_curve[wd.IBAND].format() + \
+                self.parameters.synthetic_curve[wd.HLA_LC].format() + \
+                self.parameters.synthetic_curve[wd.CLA_LC].format() + \
+                self.parameters.synthetic_curve[wd.X1A].format() + \
+                self.parameters.synthetic_curve[wd.X2A].format() + \
+                self.parameters.synthetic_curve[wd.Y1A].format() + \
+                self.parameters.synthetic_curve[wd.Y2A].format() + \
+                self.parameters.synthetic_curve[wd.EL3A].format() + \
+                self.parameters.synthetic_curve[wd.OPSFA_LC].format() + \
+                self.parameters.synthetic_curve[wd.ZERO].format() + \
+                self.parameters.synthetic_curve[wd.FACTOR].format() + \
+                self.parameters.synthetic_curve[wd.WLA].format() + \
+                self.parameters.synthetic_curve[wd.AEXTINC].format() + \
+                self.parameters.synthetic_curve[wd.CALIB].format() + "\n"
 
         star1_line_profiles = ""
         star2_line_profiles = ""
 
         if mpage == 3:
-            star1_line_profiles = self.parameters["binwm1"].format(11, 5, "D") + \
-                                  self.parameters["sc1"].format(9, 4, "F") + \
-                                  self.parameters["sl1"].format(9, 2, "F") + \
-                                  self.parameters["nf1"].format(3, 0, "") + "\n"
+            star1_line_profiles = self.parameters[wd.BINWM1].format() + \
+                                  self.parameters[wd.SC1].format() + \
+                                  self.parameters[wd.SL1].format() + \
+                                  self.parameters[wd.NF1].format() + "\n"
 
             for line in self.parameters.star1_lines:
                 star1_line_profiles = star1_line_profiles + \
-                                      line["wll"].format(9, 6, "F") + \
-                                      line["ewid"].format(12, 5, "D") + \
-                                      line["depth"].format(10, 5, "F") + \
-                                      line["kks"].format(5, 0, "") + "\n"
+                                      line[wd.WLL].format() + \
+                                      line[wd.EWID].format() + \
+                                      line[wd.DEPTH].format() + \
+                                      line[wd.KKS].format() + "\n"
 
             star1_line_profiles = star1_line_profiles + "-1.\n"
 
-            star2_line_profiles = self.parameters["binwm2"].format(11, 5, "D") + \
-                                  self.parameters["sc2"].format(9, 4, "F") + \
-                                  self.parameters["sl2"].format(9, 2, "F") + \
-                                  self.parameters["nf2"].format(3, 0, "") + "\n"
+            star2_line_profiles = self.parameters[wd.BINWM2].format() + \
+                                  self.parameters[wd.SC2].format() + \
+                                  self.parameters[wd.SL2].format() + \
+                                  self.parameters[wd.NF2].format() + "\n"
 
             for line in self.parameters.star2_lines:
                 star2_line_profiles = star2_line_profiles + \
-                                      line["wll"].format(9, 6, "F") + \
-                                      line["ewid"].format(12, 5, "D") + \
-                                      line["depth"].format(10, 5, "F") + \
-                                      line["kks"].format(5, 0, "") + "\n"
+                                      line[wd.WLL].format() + \
+                                      line[wd.EWID].format() + \
+                                      line[wd.DEPTH].format() + \
+                                      line[wd.KKS].format() + "\n"
 
             star2_line_profiles = star2_line_profiles + "-1.\n"
 
@@ -382,19 +383,19 @@ class LCIO(_WDIO):
         eclipse_data = ""
         if mpage == 6 and ktstep == 0:
 
-            if len(self.parameters.data["eclipse_times"]) == 0:
+            if self.parameters.eclipse_timings is None:
                 raise ValueError("Eclipse times must be provided for mpage: 6, ktstep: 0")
 
-            jd_formatter = _ParameterContainer.Parameter("jd", float)
-            type_formatter = _ParameterContainer.Parameter("type", int)
+            jd_formatter = Parameter(wd.JD)
+            type_formatter = Parameter(wd.TYPE)
 
-            jd_list, type_list = self.parameters.data["eclipse_times"]
+            jd_list, type_list = self.parameters.eclipse_timings.data
 
             for data in zip(jd_list, type_list):
                 jd_formatter.set(data[0])
                 type_formatter.set(data[1])
 
-                eclipse_data = eclipse_data + jd_formatter.format(14, 5, "F") + type_formatter.format(6, 0, "") + "\n"
+                eclipse_data = eclipse_data + jd_formatter.format() + type_formatter.format() + "\n"
 
             eclipse_data = eclipse_data + "-10000.\n"
 
@@ -528,109 +529,109 @@ class DCIO(_WDIO):
             return end
 
         def _write_lc_vc_data_into_buffer(buffer, position, x, y, w):
-            time_formatter = _ParameterContainer.Parameter("time", float)
-            observation_formatter = _ParameterContainer.Parameter("obs", float)
-            weight_formatter = _ParameterContainer.Parameter("weight", float)
+            time_formatter = Parameter(wd.TIME)
+            observation_formatter = Parameter(wd.OBS)
+            weight_formatter = Parameter(wd.WEIGHT)
 
             for xyw in zip(x, y, w):
                 time_formatter.set(xyw[0])
                 observation_formatter.set(xyw[1])
                 weight_formatter.set(xyw[2])
 
-                data_line = time_formatter.format(14, 5, "D") + \
-                            observation_formatter.format(11, 6, "D") + \
-                            weight_formatter.format(8, 3, "D") + "\n"
+                data_line = time_formatter.format() + \
+                            observation_formatter.format() + \
+                            weight_formatter.format() + "\n"
 
                 position = _write_into_buffer(buffer, position, data_line)
 
             return _write_into_buffer(buffer, position, end_of_data_line)
 
         def _write_eclipse_data_into_buffer(buffer, position, x, y, z):
-            hjd_formatter = _ParameterContainer.Parameter("hjd", float)
-            type_formatter = _ParameterContainer.Parameter("type", int)
-            weights_formatter = _ParameterContainer.Parameter("weights", float)
+            hjd_formatter = Parameter(wd.HJD)
+            type_formatter = Parameter(wd.TYPE)
+            weights_formatter = Parameter(wd.WEIGHTS)
 
             for xyz in zip(x, y, z):
                 hjd_formatter.set(xyz[0])
                 type_formatter.set(xyz[1])
                 weights_formatter.set(xyz[2])
 
-                data_line = hjd_formatter.format(14, 5, "D") + \
-                            type_formatter.format(6, 0, "") + \
-                            weights_formatter.format(13, 3, "D") + "\n"
+                data_line = hjd_formatter.format() + \
+                            type_formatter.format() + \
+                            weights_formatter.format() + "\n"
 
                 position = _write_into_buffer(buffer, position, data_line)
 
             return _write_into_buffer(buffer, position, end_of_data_line)
 
         def _format_keeps(keep):
-            block1 = " " + keep["spot_a_lat"].format(1, 0, "") + \
-                     keep["spot_a_long"].format(1, 0, "") + \
-                     keep["spot_a_rad"].format(1, 0, "") + \
-                     keep["spot_a_tempf"].format(1, 0, "") + " "
+            block1 = " " + keep[wd.KEEP_SPOT_A_LAT].format() + \
+                     keep[wd.KEEP_SPOT_A_LONG].format() + \
+                     keep[wd.KEEP_SPOT_A_RAD].format() + \
+                     keep[wd.KEEP_SPOT_A_TEMPF].format() + " "
 
-            block2 = keep["spot_b_lat"].format(1, 0, "") + \
-                     keep["spot_b_long"].format(1, 0, "") + \
-                     keep["spot_b_rad"].format(1, 0, "") + \
-                     keep["spot_b_tempf"].format(1, 0, "") + " "
+            block2 = keep[wd.KEEP_SPOT_B_LAT].format() + \
+                     keep[wd.KEEP_SPOT_B_LONG].format() + \
+                     keep[wd.KEEP_SPOT_B_RAD].format() + \
+                     keep[wd.KEEP_SPOT_B_TEMPF].format() + " "
 
-            block3 = keep["a"].format(1, 0, "") + \
-                     keep["e"].format(1, 0, "") + \
-                     keep["perr"].format(1, 0, "") + \
-                     keep["f1"].format(1, 0, "") + \
-                     keep["f2"].format(1, 0, "") + \
-                     keep["pshift"].format(1, 0, "") + \
-                     keep["vga"].format(1, 0, "") + " "
+            block3 = keep[wd.KEEP_A].format() + \
+                     keep[wd.KEEP_E].format() + \
+                     keep[wd.KEEP_PERR].format() + \
+                     keep[wd.KEEP_F1].format() + \
+                     keep[wd.KEEP_F2].format() + \
+                     keep[wd.KEEP_PSHIFT].format() + \
+                     keep[wd.KEEP_VGA].format() + " "
 
-            block4 = keep["xincl"].format(1, 0, "") + \
-                     keep["g1"].format(1, 0, "") + \
-                     keep["g2"].format(1, 0, "") + \
-                     keep["tavh"].format(1, 0, "") + \
-                     keep["tavc"].format(1, 0, "") + " "
+            block4 = keep[wd.KEEP_XINCL].format() + \
+                     keep[wd.KEEP_G1].format() + \
+                     keep[wd.KEEP_G2].format() + \
+                     keep[wd.KEEP_TAVH].format() + \
+                     keep[wd.KEEP_TAVC].format() + " "
 
-            block5 = keep["alb1"].format(1, 0, "") + \
-                     keep["alb2"].format(1, 0, "") + \
-                     keep["phsv"].format(1, 0, "") + \
-                     keep["pcsv"].format(1, 0, "") + \
-                     keep["rm"].format(1, 0, "") + " "
+            block5 = keep[wd.KEEP_ALB1].format() + \
+                     keep[wd.KEEP_ALB2].format() + \
+                     keep[wd.KEEP_PHSV].format() + \
+                     keep[wd.KEEP_PCSV].format() + \
+                     keep[wd.KEEP_RM].format() + " "
 
-            block6 = keep["hjd0"].format(1, 0, "") + \
-                     keep["pzero"].format(1, 0, "") + \
-                     keep["dpdt"].format(1, 0, "") + \
-                     keep["dperdt"].format(1, 0, "") + \
-                     keep["a3b"].format(1, 0, "") + " "
+            block6 = keep[wd.KEEP_HJD0].format() + \
+                     keep[wd.KEEP_PZERO].format() + \
+                     keep[wd.KEEP_DPDT].format() + \
+                     keep[wd.KEEP_DPERDT].format() + \
+                     keep[wd.KEEP_A3B].format() + " "
 
-            block7 = keep["p3b"].format(1, 0, "") + \
-                     keep["xincl3b"].format(1, 0, "") + \
-                     keep["e3b"].format(1, 0, "") + \
-                     keep["perr3b"].format(1, 0, "") + \
-                     keep["t03b"].format(1, 0, "") + " "
+            block7 = keep[wd.KEEP_P3B].format() + \
+                     keep[wd.KEEP_XINCL3B].format() + \
+                     keep[wd.KEEP_E3B].format() + \
+                     keep[wd.KEEP_PERR3B].format() + \
+                     keep[wd.KEEP_T03B].format() + " "
 
             block8 = "11111 "  # unused block
 
-            block9 = keep["dpclog"].format(1, 0, "") + \
-                     keep["desextinc"].format(1, 0, "") + \
-                     keep["spot_a_tstart"].format(1, 0, "") + \
-                     keep["spot_a_tmax1"].format(1, 0, "") + \
-                     keep["spot_a_tmax2"].format(1, 0, "") + " "
+            block9 = keep[wd.KEEP_DPCLOG].format() + \
+                     keep[wd.KEEP_DESEXTINC].format() + \
+                     keep[wd.KEEP_SPOT_A_TSTART].format() + \
+                     keep[wd.KEEP_SPOT_A_TMAX1].format() + \
+                     keep[wd.KEEP_SPOT_A_TMAX2].format() + " "
 
-            block10 = keep["spot_a_tend"].format(1, 0, "") + \
-                      keep["spot_b_tstart"].format(1, 0, "") + \
-                      keep["spot_b_tmax1"].format(1, 0, "") + \
-                      keep["spot_b_tmax2"].format(1, 0, "") + \
-                      keep["spot_b_tend"].format(1, 0, "") + " "
+            block10 = keep[wd.KEEP_SPOT_A_TEND].format() + \
+                      keep[wd.KEEP_SPOT_B_TSTART].format() + \
+                      keep[wd.KEEP_SPOT_B_TMAX1].format() + \
+                      keep[wd.KEEP_SPOT_B_TMAX2].format() + \
+                      keep[wd.KEEP_SPOT_B_TEND].format() + " "
 
             block11 = "11111 "  # unused block
 
-            block12 = keep["hla"].format(1, 0, "") + \
-                      keep["cla"].format(1, 0, "") + \
-                      keep["x1a"].format(1, 0, "") + \
-                      keep["x2a"].format(1, 0, "") + \
-                      keep["el3a"].format(1, 0, "") + " "
+            block12 = keep[wd.KEEP_HLA].format() + \
+                      keep[wd.KEEP_CLA].format() + \
+                      keep[wd.KEEP_X1A].format() + \
+                      keep[wd.KEEP_X2A].format() + \
+                      keep[wd.KEEP_EL3A].format() + " "
 
-            block13 = keep["niter"].format(2, 0, "") + \
-                      keep["xlamda"].format(10, 3, "D") + \
-                      keep["vlr"].format(6, 3, "F") + "\n"
+            block13 = keep[wd.KEEP_NITER].format() + \
+                      keep[wd.KEEP_XLAMDA].format() + \
+                      keep[wd.KEEP_VLR].format() + "\n"
 
             return block1 + block2 + block3 + block4 + block5 + \
                    block6 + block7 + block8 + block9 + block10 + \
@@ -641,21 +642,21 @@ class DCIO(_WDIO):
                 return ""
 
             else:
-                vc_info_line = vc["iband"].format(3, 0, "") + \
-                               vc["hla"].format(13, 6, "D") + \
-                               vc["cla"].format(13, 6, "D") + \
-                               vc["x1a"].format(7, 3, "F") + \
-                               vc["x2a"].format(7, 3, "F") + \
-                               vc["y1a"].format(7, 3, "F") + \
-                               vc["y2a"].format(7, 3, "F") + \
-                               vc["opsfa"].format(10, 3, "D") + \
-                               vc["sigma"].format(12, 5, "D") + \
-                               vc["sphas1"].format(8, 5, "F") + \
-                               vc["sphas2"].format(8, 5, "F") + \
-                               vc["sphas3"].format(8, 5, "F") + \
-                               vc["sphas4"].format(8, 5, "F") + \
-                               vc["wla"].format(10, 6, "F") + \
-                               vc["ksd"].format(2, 0, "") + "\n"
+                vc_info_line = vc[wd.IBAND].format() + \
+                               vc[wd.HLA_DC].format() + \
+                               vc[wd.CLA_DC].format() + \
+                               vc[wd.X1A].format() + \
+                               vc[wd.X2A].format() + \
+                               vc[wd.Y1A].format() + \
+                               vc[wd.Y2A].format() + \
+                               vc[wd.OPSFA_DC].format() + \
+                               vc[wd.CURVE_SIGMA].format() + \
+                               vc[wd.SPHAS1].format() + \
+                               vc[wd.SPHAS2].format() + \
+                               vc[wd.SPHAS3].format() + \
+                               vc[wd.SPHAS4].format() + \
+                               vc[wd.WLA].format() + \
+                               vc[wd.CURVE_KSD].format() + "\n"
 
                 return vc_info_line
 
@@ -664,157 +665,154 @@ class DCIO(_WDIO):
                 return "", ""
 
             else:
-                lc_info_line = lc["iband"].format(3, 0, "") + \
-                               lc["hla"].format(13, 6, "D") + \
-                               lc["cla"].format(13, 6, "D") + \
-                               lc["x1a"].format(7, 3, "F") + \
-                               lc["x2a"].format(7, 3, "F") + \
-                               lc["y1a"].format(7, 3, "F") + \
-                               lc["y2a"].format(7, 3, "F") + \
-                               lc["el3a"].format(12, 4, "D") + \
-                               lc["opsfa"].format(10, 3, "D") + \
-                               lc["noise"].format(2, 0, "") + \
-                               lc["sigma"].format(12, 5, "D") + \
-                               lc["sphas1"].format(8, 5, "F") + \
-                               lc["sphas2"].format(8, 5, "F") + \
-                               lc["sphas3"].format(8, 5, "F") + \
-                               lc["sphas4"].format(8, 5, "F") + \
-                               lc["ksd"].format(2, 0, "") + "\n"
+                lc_info_line = lc[wd.IBAND].format() + \
+                               lc[wd.HLA_DC].format() + \
+                               lc[wd.CLA_DC].format() + \
+                               lc[wd.X1A].format() + \
+                               lc[wd.X2A].format() + \
+                               lc[wd.Y1A].format() + \
+                               lc[wd.Y2A].format() + \
+                               lc[wd.EL3A].format() + \
+                               lc[wd.OPSFA_DC].format() + \
+                               lc[wd.NOISE].format() + \
+                               lc[wd.CURVE_SIGMA].format() + \
+                               lc[wd.SPHAS1].format() + \
+                               lc[wd.SPHAS2].format() + \
+                               lc[wd.SPHAS3].format() + \
+                               lc[wd.SPHAS4].format() + \
+                               lc[wd.CURVE_KSD].format() + "\n"
 
-                lc_extra_line = lc["wla"].format(9, 6, "F") + \
-                                lc["aextinc"].format(8, 4, "F") + \
-                                lc["xunit"].format(11, 4, "D") + \
-                                lc["calib"].format(12, 5, "D") + "\n"
+                lc_extra_line = lc[wd.LIGHT_WLA_DC].format() + \
+                                lc[wd.AEXTINC].format() + \
+                                lc[wd.XUNIT].format() + \
+                                lc[wd.CALIB].format() + "\n"
 
                 return lc_info_line, lc_extra_line
 
         # all del's use same formatting
-        del_width = 7
-        del_precision = 4
-        del_exponent = "d"
 
-        del1 = " " + self.parameters.dels["spot_a_lat"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["spot_a_long"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["spot_a_rad"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["spot_a_tempf"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["spot_b_lat"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["spot_b_long"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["spot_b_rad"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["spot_b_tempf"].format(del_width, del_precision, del_exponent) + "\n"
+        del1 = " " + self.parameters.dels[wd.DEL_SPOT_A_LAT].format() + " " + \
+                self.parameters.dels[wd.DEL_SPOT_A_LONG].format() + " " + \
+                self.parameters.dels[wd.DEL_SPOT_A_RAD].format() + " " + \
+                self.parameters.dels[wd.DEL_SPOT_A_TEMPF].format() + " " + \
+                self.parameters.dels[wd.DEL_SPOT_B_LAT].format() + " " + \
+                self.parameters.dels[wd.DEL_SPOT_B_LONG].format() + " " + \
+                self.parameters.dels[wd.DEL_SPOT_B_RAD].format() + " " + \
+                self.parameters.dels[wd.DEL_SPOT_B_TEMPF].format() + "\n"
 
-        del2 = " " + self.parameters.dels["a"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["e"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["perr"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["f1"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["f2"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["pshift"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["xincl"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["g1"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["g2"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["tavh"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["tavc"].format(del_width, del_precision, del_exponent) + " " + "\n"
+        del2 = " " + self.parameters.dels[wd.DEL_A].format() + " " + \
+                self.parameters.dels[wd.DEL_E].format() + " " + \
+                self.parameters.dels[wd.DEL_PERR].format() + " " + \
+                self.parameters.dels[wd.DEL_F1].format() + " " + \
+                self.parameters.dels[wd.DEL_F2].format() + " " + \
+                self.parameters.dels[wd.DEL_PSHIFT].format() + " " + \
+                self.parameters.dels[wd.DEL_XINCL].format() + " " + \
+                self.parameters.dels[wd.DEL_G1].format() + " " + \
+                self.parameters.dels[wd.DEL_G2].format() + " " + \
+                self.parameters.dels[wd.DEL_TAVH].format() + " " + \
+                self.parameters.dels[wd.DEL_TAVC].format() + " " + "\n"
 
-        del3 = " " + self.parameters.dels["alb1"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["alb2"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["phsv"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["pcsv"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["rm"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["hla"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["cla"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["x1a"].format(del_width, del_precision, del_exponent) + " " + \
-                self.parameters.dels["x2a"].format(del_width, del_precision, del_exponent) + "\n"
+        del3 = " " + self.parameters.dels[wd.DEL_ALB1].format() + " " + \
+                self.parameters.dels[wd.DEL_ALB2].format() + " " + \
+                self.parameters.dels[wd.DEL_PHSV].format() + " " + \
+                self.parameters.dels[wd.DEL_PCSV].format() + " " + \
+                self.parameters.dels[wd.DEL_RM].format() + " " + \
+                self.parameters.dels[wd.DEL_HLA].format() + " " + \
+                self.parameters.dels[wd.DEL_CLA].format() + " " + \
+                self.parameters.dels[wd.DEL_X1A].format() + " " + \
+                self.parameters.dels[wd.DEL_X2A].format() + "\n"
 
         keeps = _format_keeps(self.parameters.keeps)
 
-        line5 = self.parameters["kspa"].format(3, 0, "") + \
-                self.parameters["nspa"].format(3, 0, "") + \
-                self.parameters["kspb"].format(3, 0, "") + \
-                self.parameters["nspb"].format(3, 0, "") + "\n"
+        line5 = self.parameters[wd.KSPA].format() + \
+                self.parameters[wd.NSPA].format() + \
+                self.parameters[wd.KSPB].format() + \
+                self.parameters[wd.NSPB].format() + "\n"
 
-        line6 = self.parameters["ifvc1"].format(1, 0, "") + " " + \
-                self.parameters["ifvc2"].format(1, 0, "") + " " + \
-                self.parameters["nlc"].format(2, 0, "") + \
-                self.parameters["iftime"].format(2, 0, "") + \
-                self.parameters["ko"].format(2, 0, "") + \
-                self.parameters["kdisk"].format(2, 0, "") + \
-                self.parameters["isym"].format(2, 0, "") + \
-                self.parameters["nppl"].format(2, 0, "") + \
-                self.parameters["ifder"].format(2, 0, "") + \
-                self.parameters["iflcin"].format(2, 0, "") + \
-                self.parameters["ifoc"].format(2, 0, "") + "\n"
+        line6 = self.parameters[wd.IFVC1].format() + " " + \
+                self.parameters[wd.IFVC2].format() + " " + \
+                self.parameters[wd.NLC].format() + \
+                self.parameters[wd.IFTIME].format() + \
+                self.parameters[wd.KO].format() + \
+                self.parameters[wd.KDISK].format() + \
+                self.parameters[wd.ISYM].format() + \
+                self.parameters[wd.NPPL].format() + \
+                self.parameters[wd.IFDER].format() + \
+                self.parameters[wd.IFLCIN].format() + \
+                self.parameters[wd.IFOC].format() + "\n"
 
-        line7 = self.parameters["nref"].format(1, 0, "") + " " + \
-                self.parameters["mref"].format(1, 0, "") + " " + \
-                self.parameters["ifsmv1"].format(1, 0, "") + " " + \
-                self.parameters["ifsmv2"].format(1, 0, "") + " " + \
-                self.parameters["icor1"].format(1, 0, "") + " " + \
-                self.parameters["icor2"].format(1, 0, "") + " " + \
-                self.parameters["if3b"].format(1, 0, "") + " " + \
-                self.parameters["ld1"].format(2, 0, "", signed=True) + " " +  \
-                self.parameters["ld2"].format(2, 0, "", signed=True) + " " +  \
-                self.parameters["kspev"].format(1, 0, "") + " " + \
-                self.parameters["kspot"].format(1, 0, "") + " " + \
-                self.parameters["nomax"].format(1, 0, "") + " " + \
-                self.parameters["ifcgs"].format(1, 0, "") + " " + \
-                self.parameters["maglite"].format(1, 0, "") + " " + \
-                self.parameters["linkext"].format(1, 0, "") + " " + \
-                self.parameters["desextinc"].format(7, 4, "F") + "\n"
+        line7 = self.parameters[wd.NREF].format() + " " + \
+                self.parameters[wd.MREF].format() + " " + \
+                self.parameters[wd.IFSMV1].format() + " " + \
+                self.parameters[wd.IFSMV2].format() + " " + \
+                self.parameters[wd.ICOR1].format() + " " + \
+                self.parameters[wd.ICOR2].format() + " " + \
+                self.parameters[wd.IF3B].format() + " " + \
+                self.parameters[wd.LD1].format() + " " +  \
+                self.parameters[wd.LD2].format() + " " +  \
+                self.parameters[wd.KSPEV].format() + " " + \
+                self.parameters[wd.KSPOT].format() + " " + \
+                self.parameters[wd.NOMAX].format() + " " + \
+                self.parameters[wd.IFCGS].format() + " " + \
+                self.parameters[wd.MAGLITE].format() + " " + \
+                self.parameters[wd.LINKEXT].format() + " " + \
+                self.parameters[wd.DESEXTINC].format() + "\n"
 
-        line8 = self.parameters["jdphs"].format(1, 0, "") + \
-                self.parameters["hjd0"].format(15, 6, "F") + \
-                self.parameters["pzero"].format(17, 10, "D") + \
-                self.parameters["dpdt"].format(14, 6, "D") + \
-                self.parameters["pshift"].format(10, 6, "D") + \
-                self.parameters["delph"].format(8, 5, "D") + \
-                self.parameters["nga"].format(3, 0, "") + "\n"
+        line8 = self.parameters[wd.JDPHS].format() + \
+                self.parameters[wd.HJD0].format() + \
+                self.parameters[wd.PZERO].format() + \
+                self.parameters[wd.DPDT].format() + \
+                self.parameters[wd.PSHIFT].format() + \
+                self.parameters[wd.DELPH].format() + \
+                self.parameters[wd.NGA].format() + "\n"
 
-        line9 = self.parameters["mode"].format(2, 0, "") + \
-                self.parameters["ipb"].format(2, 0, "") + \
-                self.parameters["ifat1"].format(2, 0, "") + \
-                self.parameters["ifat2"].format(2, 0, "") + \
-                self.parameters["n1"].format(4, 0, "") + \
-                self.parameters["n2"].format(4, 0, "") + \
-                self.parameters["n1l"].format(4, 0, "") + \
-                self.parameters["n2l"].format(4, 0, "") + \
-                self.parameters["perr"].format(13, 6, "F") + \
-                self.parameters["dperdt"].format(13, 5, "D") + \
-                self.parameters["the"].format(8, 5, "F") + \
-                self.parameters["vunit"].format(9, 3, "F") + "\n"
+        line9 = self.parameters[wd.MODE].format() + \
+                self.parameters[wd.IPB].format() + \
+                self.parameters[wd.IFAT1].format() + \
+                self.parameters[wd.IFAT2].format() + \
+                self.parameters[wd.N1].format() + \
+                self.parameters[wd.N2].format() + \
+                self.parameters[wd.N1L].format() + \
+                self.parameters[wd.N2L].format() + \
+                self.parameters[wd.PERR].format() + \
+                self.parameters[wd.DPERDT_DC].format() + \
+                self.parameters[wd.THE].format() + \
+                self.parameters[wd.VUNIT_DC].format() + "\n"
 
-        line10 = self._format_eccentricity(self.parameters["e"]) + \
-                 self.parameters["a"].format(13, 6, "D") + \
-                 self.parameters["f1"].format(10, 4, "F") + \
-                 self.parameters["f2"].format(10, 4, "F") + \
-                 self.parameters["vga"].format(10, 4, "F") + \
-                 self.parameters["xincl"].format(9, 3, "F") + \
-                 self.parameters["gr1"].format(7, 3, "F") + \
-                 self.parameters["gr2"].format(7, 3, "F") + \
-                 self.parameters["abunin"].format(7, 2, "F") + \
-                 self.parameters["fspot1"].format(10, 4, "F") + \
-                 self.parameters["fspot2"].format(10, 4, "F") + "\n"
+        line10 = self._format_eccentricity(self.parameters[wd.E]) + \
+                 self.parameters[wd.A].format() + \
+                 self.parameters[wd.F1].format() + \
+                 self.parameters[wd.F2].format() + \
+                 self.parameters[wd.VGA].format() + \
+                 self.parameters[wd.XINCL].format() + \
+                 self.parameters[wd.GR1].format() + \
+                 self.parameters[wd.GR2].format() + \
+                 self.parameters[wd.ABUNIN].format() + \
+                 self.parameters[wd.FSPOT1].format() + \
+                 self.parameters[wd.FSPOT2].format() + "\n"
 
-        tavh_n = _ParameterContainer.Parameter("tavh_n", float, self.parameters["tavh"].get() / 10000.0)
-        tavc_n = _ParameterContainer.Parameter("tavc_n", float, self.parameters["tavc"].get() / 10000.0)
+        tavh_n = Parameter(wd.TAVH_N, self.parameters[wd.TAVH].get() / 10000.0)
+        tavc_n = Parameter(wd.TAVC_N_DC, self.parameters[wd.TAVC].get() / 10000.0)
 
-        line11 = tavh_n.format(7, 4, "F") + \
-                 tavc_n.format(8, 4, "F") + \
-                 self.parameters["alb1"].format(7, 3, "F") + \
-                 self.parameters["alb2"].format(7, 3, "F") + \
-                 self.parameters["phsv"].format(13, 6, "D") + \
-                 self.parameters["pcsv"].format(13, 6, "D") + \
-                 self.parameters["rm"].format(13, 6, "D") + \
-                 self.parameters["xbol1"].format(7, 3, "F") + \
-                 self.parameters["xbol2"].format(7, 3, "F") + \
-                 self.parameters["ybol1"].format(7, 3, "F") + \
-                 self.parameters["ybol2"].format(7, 3, "F") + \
-                 self.parameters["dpclog"].format(9, 5, "F") + "\n"
+        line11 = tavh_n.format() + \
+                 tavc_n.format() + \
+                 self.parameters[wd.ALB1].format() + \
+                 self.parameters[wd.ALB2].format() + \
+                 self.parameters[wd.PHSV].format() + \
+                 self.parameters[wd.PCSV].format() + \
+                 self.parameters[wd.RM].format() + \
+                 self.parameters[wd.XBOL1].format() + \
+                 self.parameters[wd.XBOL2].format() + \
+                 self.parameters[wd.YBOL1].format() + \
+                 self.parameters[wd.YBOL2].format() + \
+                 self.parameters[wd.DPCLOG_DC].format() + "\n"
 
-        line12 = self.parameters["a3b"].format(12, 6, "D") + \
-                 self.parameters["p3b"].format(14, 7, "D") + \
-                 self.parameters["xincl3b"].format(11, 5, "F") + \
-                 self.parameters["e3b"].format(9, 6, "F") + \
-                 self.parameters["perr3b"].format(10, 7, "F") + \
-                 self.parameters["tc3b"].format(17, 8, "F") + "\n"
+        line12 = self.parameters[wd.A3B].format() + \
+                 self.parameters[wd.P3B].format() + \
+                 self.parameters[wd.XINCL3B].format() + \
+                 self.parameters[wd.E3B].format() + \
+                 self.parameters[wd.PERR3B].format() + \
+                 self.parameters[wd.TC3B].format() + "\n"
 
         star1_spots, star2_spots = self._format_spots()
 
@@ -831,9 +829,9 @@ class DCIO(_WDIO):
         eclipse_line = ""
         if self.parameters.eclipse_timings is not None:
             eclipse_line = (" " * 82) + \
-                           self.parameters.eclipse_timings["sigma"].format(10,8,"F") + \
+                           self.parameters.eclipse_timings[wd.ECLIPSE_SIGMA].format() + \
                            (" " * 34) + \
-                           self.parameters.eclipse_timings["ksd"].format(1,1,"") + "\n"
+                           self.parameters.eclipse_timings[wd.ECLIPSE_KSD].format() + "\n"
 
         header = del1 + del2 + del3 + keeps + \
                  line5 + line6 + line7 + line8 + line9 + line10 + line11 + line12 + \
@@ -851,15 +849,15 @@ class DCIO(_WDIO):
 
         for vc in self.parameters.velocity_curves:
             if vc is not None:
-                x, y, w = vc.data["velocity_data"]
+                x, y, w = vc.data
                 size = size + len(x) * observation_line_length + end_of_data_line_size
 
         for lc in self.parameters.light_curves:
-            x, y, w = lc.data["light_data"]
+            x, y, w = lc.data
             size = size + len(x) * observation_line_length + end_of_data_line_size
 
         if self.parameters.eclipse_timings is not None:
-            x, y, z = self.parameters.eclipse_timings.data["eclipse_data"]
+            x, y, z = self.parameters.eclipse_timings.data
             size = size + len(x) * observation_line_length + end_of_data_line_size
 
         # size is the character count of the final input.
@@ -870,15 +868,15 @@ class DCIO(_WDIO):
 
         for vc in self.parameters.velocity_curves:
             if vc is not None:
-                x, y, w = vc.data["velocity_data"]
+                x, y, w = vc.data
                 position = _write_lc_vc_data_into_buffer(buffer, position, x, y, w)
 
         for lc in self.parameters.light_curves:
-            x, y, w = lc.data["light_data"]
+            x, y, w = lc.data
             position = _write_lc_vc_data_into_buffer(buffer, position, x, y, w)
 
         if self.parameters.eclipse_timings is not None:
-            x, y, z = self.parameters.eclipse_timings.data["eclipse_data"]
+            x, y, z = self.parameters.eclipse_timings.data
             position = _write_eclipse_data_into_buffer(buffer, position, x, y, z)
 
         position = _write_into_buffer(buffer, position, footer)
@@ -902,14 +900,14 @@ class DCIO(_WDIO):
                                    "Input-Output in F Format",
                                    offset=3,
                                    splitmap=[5, 9, 28, 46, 65, 83],
-                                   occurence=self.parameters.keeps["niter"].get(),
+                                   occurence=self.parameters.keeps[wd.KEEP_NITER].get(),
                                    tidy=force_tidy_output)
         return results
 
     def read_solution_stats(self):
         stats = self._read_table(self._get_output_path(),
                                  "   Mean residual for input values",
-                                 occurence=self.parameters.keeps["niter"].get())
+                                 occurence=self.parameters.keeps[wd.KEEP_NITER].get())
         return stats
 
     def read_curve_stats(self):
@@ -935,7 +933,7 @@ class DCIO(_WDIO):
         results = self.read_results()
         column_limit = 20
         base_columns = 4
-        if self.parameters["jdphs"].get() == 1:
+        if self.parameters[wd.JDPHS].get() == 1:
             column_limit = 23
             base_columns = 5
         current_columns = len(results) + base_columns
@@ -982,15 +980,15 @@ class DCIO(_WDIO):
             split_table = []
             limit = 0
             if self.parameters.velocity_curves[0] is not None:
-                vc1_len = len(self.parameters.velocity_curves[0].data["velocity_data"][0])
+                vc1_len = len(self.parameters.velocity_curves[0].data[0])
                 split_table.append([limit, limit + vc1_len])
                 limit = limit + vc1_len #+ 1
             if self.parameters.velocity_curves[1] is not None:
-                vc2_len = len(self.parameters.velocity_curves[1].data["velocity_data"][0])
+                vc2_len = len(self.parameters.velocity_curves[1].data[0])
                 split_table.append([limit, limit + vc2_len])
                 limit = limit + vc2_len #+ 1
             for lc in self.parameters.light_curves:
-                lc_len = len(lc.data["light_data"][0])
+                lc_len = len(lc.data[0])
                 split_table.append([limit, limit + lc_len])
                 limit = limit + lc_len #+ 1
             for split in split_table:

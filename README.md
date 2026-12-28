@@ -6,4 +6,6 @@ wd_utils was first created to be the backend for [PyWD2015](https://github.com/V
 You are still encouraged to use either PyWD2015 or Phoebe 2.0 with WD backend.
 However, if you are feeling adventurous, take a look at the example files in the `examples` folder to get started.
 
+Parameter definitions are declared in `wd_utils/wd_parameters.py`.
+
 In any case, if you happen to use this, please follow the citation guidance in [PyWD2015](https://github.com/Varnani/pywd2015-qt5) page.
