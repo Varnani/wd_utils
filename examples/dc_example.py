@@ -128,20 +128,25 @@ dc_params.keeps[wd.KEEP_PHSV] = 0
 dcio = wd_io.DCIO(dc_params, wd_path="/home/varnani/WD",
                              dc_binary_name="dc_precompiled_linux")
 
-# fill input for solution
-dcio.fill_for_solution()
+# run 3 iterations, each one continues from the previous solution
+for i in range(3):
+    # fill input for solution
+    dcio.fill_for_solution()
 
-# save the input
-dcio.save()
+    # save the input
+    dcio.save()
 
-# call the wd binary
-dcio.run()
+    # call the wd binary
+    dcio.run()
 
-# read solution results
+    # write the output values back into dc_params
+    dcio.update_from_results()
+
+    # also, these functions can be chained like so:
+    # dcio.fill_for_solution().save().run().update_from_results()
+
+# read solution results of the last iteration
 results = dcio.read_results()
-
-# also, these functions can be chained like so:
-# results = dcio.fill_for_solution().save().run().read_results()
 
 # print results. check read_results() source code for output shape information
 print("Solution results:\n-----------")

@@ -1,5 +1,7 @@
+from . import wd_constants
 from . import wd_parameters as wd
 from .wd_containers import Parameter
+import math
 import os
 import subprocess
 
@@ -1001,5 +1003,70 @@ class DCIO(_WDIO):
             return oc_table
 
     def update_from_results(self):
-        # TODO implement this
-        raise NotImplementedError
+        def _get_adjusted_spot(star_definition, spot_definition):
+            star = self.parameters[star_definition].get()
+            number = self.parameters[spot_definition].get()
+
+            spots = []
+            if star == 1:
+                spots = self.parameters.star1_spots
+            elif star == 2:
+                spots = self.parameters.star2_spots
+
+            if number < 1 or number > len(spots):
+                raise ValueError("Adjusted spot does not exist, star: " + str(star) + ", spot: " + str(number))
+
+            return spots[number - 1]
+
+        def _get_adjusted_parameter(keep, curve):
+            if keep in wd_constants.DC_KEEPS_SYSTEM_DICT:
+                container = self.parameters
+                definition = wd_constants.DC_KEEPS_SYSTEM_DICT[keep]
+
+            elif keep in wd_constants.DC_KEEPS_SPOT_A_DICT:
+                container = _get_adjusted_spot(wd.KSPA, wd.NSPA)
+                definition = wd_constants.DC_KEEPS_SPOT_A_DICT[keep]
+
+            elif keep in wd_constants.DC_KEEPS_SPOT_B_DICT:
+                container = _get_adjusted_spot(wd.KSPB, wd.NSPB)
+                definition = wd_constants.DC_KEEPS_SPOT_B_DICT[keep]
+
+            else:
+                light_curves = self.parameters.light_curves
+
+                # curve numbers start from 1 and only count light curves
+                if curve < 1 or curve > len(light_curves):
+                    raise ValueError("Light curve does not exist: " + str(curve))
+
+                container = light_curves[curve - 1]
+                definition = wd_constants.DC_KEEPS_LIGHT_CURVE_DICT[keep]
+
+            return container[definition]
+
+        results = self.read_results()
+        if len(results) == 0:
+            raise ValueError("Can't update parameters, no results found in:\n" + self._get_output_path())
+
+        updates = []
+        for result in results:
+            keep_id = result[0]
+            curve = int(result[1])
+            value = result[4]
+
+            keep = wd_constants.DC_KEEPS_ID_DEFINITION_DICT[keep_id]
+
+            # failed solutions have nan's, and values that overflow their column are not numbers
+            is_valid = isinstance(value, float) and math.isfinite(value)
+            if not is_valid:
+                raise ValueError("Can't update parameters, invalid result for " + keep.name + ": " + repr(value))
+
+            if keep in (wd.KEEP_TAVH, wd.KEEP_TAVC):
+                value = value * 10000.0  # dc works with temperatures divided by 10000
+
+            parameter = _get_adjusted_parameter(keep, curve)
+            updates.append([parameter, value])
+
+        for parameter, value in updates:
+            parameter.set(value)
+
+        return self

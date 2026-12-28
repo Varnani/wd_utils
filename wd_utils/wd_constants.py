@@ -62,3 +62,70 @@ DC_KEEPS_DEFINITION_ID_DICT = {
 
 # reverse of the dictionary above
 DC_KEEPS_ID_DEFINITION_DICT = {value: key for key, value in list(DC_KEEPS_DEFINITION_ID_DICT.items())}
+
+# dictionaries below map DC keeps to the parameters they adjust.
+# these are found in the main DC container
+DC_KEEPS_SYSTEM_DICT = {
+    wd.KEEP_A: wd.A,
+    wd.KEEP_E: wd.E,
+    wd.KEEP_PERR: wd.PERR,
+    wd.KEEP_F1: wd.F1,
+    wd.KEEP_F2: wd.F2,
+    wd.KEEP_PSHIFT: wd.PSHIFT,
+    wd.KEEP_VGA: wd.VGA,
+    wd.KEEP_XINCL: wd.XINCL,
+    wd.KEEP_G1: wd.GR1,
+    wd.KEEP_G2: wd.GR2,
+    wd.KEEP_TAVH: wd.TAVH,
+    wd.KEEP_TAVC: wd.TAVC,
+    wd.KEEP_ALB1: wd.ALB1,
+    wd.KEEP_ALB2: wd.ALB2,
+    wd.KEEP_PHSV: wd.PHSV,
+    wd.KEEP_PCSV: wd.PCSV,
+    wd.KEEP_RM: wd.RM,
+    wd.KEEP_HJD0: wd.HJD0,
+    wd.KEEP_PZERO: wd.PZERO,
+    wd.KEEP_DPDT: wd.DPDT,
+    wd.KEEP_DPERDT: wd.DPERDT_DC,
+    wd.KEEP_A3B: wd.A3B,
+    wd.KEEP_P3B: wd.P3B,
+    wd.KEEP_XINCL3B: wd.XINCL3B,
+    wd.KEEP_E3B: wd.E3B,
+    wd.KEEP_PERR3B: wd.PERR3B,
+    wd.KEEP_T03B: wd.TC3B,
+    wd.KEEP_DPCLOG: wd.DPCLOG_DC,
+    wd.KEEP_DESEXTINC: wd.DESEXTINC
+}
+
+# these are found in the spot selected with KSPA and NSPA
+DC_KEEPS_SPOT_A_DICT = {
+    wd.KEEP_SPOT_A_LAT: wd.XLAT,
+    wd.KEEP_SPOT_A_LONG: wd.XLONG,
+    wd.KEEP_SPOT_A_RAD: wd.RADSP,
+    wd.KEEP_SPOT_A_TEMPF: wd.TEMSP,
+    wd.KEEP_SPOT_A_TSTART: wd.TSTART,
+    wd.KEEP_SPOT_A_TMAX1: wd.TMAX1,
+    wd.KEEP_SPOT_A_TMAX2: wd.TMAX2,
+    wd.KEEP_SPOT_A_TEND: wd.TFINAL
+}
+
+# these are found in the spot selected with KSPB and NSPB
+DC_KEEPS_SPOT_B_DICT = {
+    wd.KEEP_SPOT_B_LAT: wd.XLAT,
+    wd.KEEP_SPOT_B_LONG: wd.XLONG,
+    wd.KEEP_SPOT_B_RAD: wd.RADSP,
+    wd.KEEP_SPOT_B_TEMPF: wd.TEMSP,
+    wd.KEEP_SPOT_B_TSTART: wd.TSTART,
+    wd.KEEP_SPOT_B_TMAX1: wd.TMAX1,
+    wd.KEEP_SPOT_B_TMAX2: wd.TMAX2,
+    wd.KEEP_SPOT_B_TEND: wd.TFINAL
+}
+
+# these are found in each light curve
+DC_KEEPS_LIGHT_CURVE_DICT = {
+    wd.KEEP_HLA: wd.HLA_DC,
+    wd.KEEP_CLA: wd.CLA_DC,
+    wd.KEEP_X1A: wd.X1A,
+    wd.KEEP_X2A: wd.X2A,
+    wd.KEEP_EL3A: wd.EL3A
+}
