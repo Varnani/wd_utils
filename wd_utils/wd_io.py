@@ -4,6 +4,10 @@ from .wd_containers import Parameter
 import math
 import os
 import subprocess
+try:
+    from itertools import zip_longest
+except ImportError:  # Python 2 name
+    from itertools import izip_longest as zip_longest
 
 
 class _WDIO:
@@ -45,6 +49,27 @@ class _WDIO:
             return self
         else:
             raise IOError("Cannot find WD binary:\n" + cmd)
+
+    @staticmethod
+    def _zip_observations(*columns):
+        # Most callers supply sized arrays. Check them before creating any
+        # rows, keeping the existing zip loop for large observation tables.
+        try:
+            lengths = [len(column) for column in columns]
+        except TypeError:
+            # LC inputs may also be iterators, with no available length.
+            def checked_rows():
+                missing = object()
+                for row in zip_longest(*columns, fillvalue=missing):
+                    if any(value is missing for value in row):
+                        raise ValueError("Observation columns must have the same length")
+                    yield row
+
+            return checked_rows()
+
+        if len(set(lengths)) != 1:
+            raise ValueError("Observation columns must have the same length")
+        return zip(*columns)
 
     @staticmethod
     def _format_eccentricity(ipt):
@@ -393,7 +418,7 @@ class LCIO(_WDIO):
 
             jd_list, type_list = self.parameters.eclipse_timings.data
 
-            for data in zip(jd_list, type_list):
+            for data in self._zip_observations(jd_list, type_list):
                 jd_formatter.set(data[0])
                 type_formatter.set(data[1])
 
@@ -535,7 +560,7 @@ class DCIO(_WDIO):
             observation_formatter = Parameter(wd.OBS)
             weight_formatter = Parameter(wd.WEIGHT)
 
-            for xyw in zip(x, y, w):
+            for xyw in self._zip_observations(x, y, w):
                 time_formatter.set(xyw[0])
                 observation_formatter.set(xyw[1])
                 weight_formatter.set(xyw[2])
@@ -553,7 +578,7 @@ class DCIO(_WDIO):
             type_formatter = Parameter(wd.TYPE)
             weights_formatter = Parameter(wd.WEIGHTS)
 
-            for xyz in zip(x, y, z):
+            for xyz in self._zip_observations(x, y, z):
                 hjd_formatter.set(xyz[0])
                 type_formatter.set(xyz[1])
                 weights_formatter.set(xyz[2])
